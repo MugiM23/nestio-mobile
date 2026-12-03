@@ -13,7 +13,10 @@ function Label({
 }: LabelPrimitive.TextProps & React.RefAttributes<LabelPrimitive.TextRef>) {
   return (
     <LabelPrimitive.Root
-      className={cn('flex flex-row items-center gap-2', disabled && 'opacity-50')}
+      className={cn(
+        'flex flex-row items-center gap-2',
+        disabled && 'opacity-50',
+      )}
       onPress={onPress}
       onLongPress={onLongPress}
       onPressIn={onPressIn}

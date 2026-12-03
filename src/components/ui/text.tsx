@@ -5,10 +5,7 @@ import { Platform, Text as RNText, type Role } from 'react-native';
 import { cn } from '@/lib/utils';
 
 const textVariants = cva(
-  cn(
-    'text-foreground text-base',
-    Platform.select({ web: 'select-text' }),
-  ),
+  cn('text-foreground text-base', Platform.select({ web: 'select-text' })),
   {
     variants: {
       variant: {

@@ -1,8 +1,4 @@
-import {
-  DarkTheme,
-  DefaultTheme,
-  type Theme,
-} from '@react-navigation/native';
+import { DarkTheme, DefaultTheme, type Theme } from '@react-navigation/native';
 import { hsl, palettes, type ColorScheme } from './tokens';
 
 /** React Navigation themes derived from the same tokens as Tailwind. */

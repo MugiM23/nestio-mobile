@@ -23,10 +23,7 @@ function CardHeader({ className, ...props }: ViewProps) {
   );
 }
 
-function CardTitle({
-  className,
-  ...props
-}: React.ComponentProps<typeof Text>) {
+function CardTitle({ className, ...props }: React.ComponentProps<typeof Text>) {
   return (
     <Text
       role="heading"
@@ -62,4 +59,11 @@ function CardFooter({ className, ...props }: ViewProps) {
   );
 }
 
-export { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle };
+export {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+};

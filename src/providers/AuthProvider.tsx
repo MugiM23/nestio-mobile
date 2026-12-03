@@ -9,14 +9,23 @@ import React, {
 } from 'react';
 import { STORAGE_KEYS } from '@/config/storage-keys';
 import { setUnauthorizedHandler, tokenStorage } from '@/services/api';
-import { authService, type LoginRequest, type User } from '@/services/auth';
+import {
+  authService,
+  type ActivateRequest,
+  type LoginRequest,
+  type LoginResponse,
+  type User,
+} from '@/services/auth';
 
 type AuthStatus = 'loading' | 'signedOut' | 'signedIn';
 
 type AuthContextValue = {
   status: AuthStatus;
   user: User | null;
+  /** Mobile number + PIN. */
   signIn: (payload: LoginRequest) => Promise<void>;
+  /** First sign-in: admin's passcode + the PIN the member just chose. */
+  activate: (payload: ActivateRequest) => Promise<void>;
   signOut: () => Promise<void>;
 };
 
@@ -43,8 +52,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           tokenStorage.load(),
           AsyncStorage.getItem(STORAGE_KEYS.user),
         ]);
-        if (token && rawUser) {
-          setUser(JSON.parse(rawUser) as User);
+        const saved = rawUser ? (JSON.parse(rawUser) as Partial<User>) : null;
+        // Sessions saved before mobile auth (no role/mobile) are discarded.
+        if (token && saved?.id && saved.mobile && saved.role) {
+          setUser(saved as User);
           setStatus('signedIn');
         } else {
           setStatus('signedOut');
@@ -63,15 +74,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => setUnauthorizedHandler(null);
   }, [clearSession]);
 
-  const signIn = useCallback(async (payload: LoginRequest) => {
-    const { accessToken, user: nextUser } = await authService.login(payload);
-    await Promise.all([
-      tokenStorage.set(accessToken),
-      AsyncStorage.setItem(STORAGE_KEYS.user, JSON.stringify(nextUser)),
-    ]);
-    setUser(nextUser);
-    setStatus('signedIn');
-  }, []);
+  const startSession = useCallback(
+    async ({ accessToken, user: nextUser }: LoginResponse) => {
+      await Promise.all([
+        tokenStorage.set(accessToken),
+        AsyncStorage.setItem(STORAGE_KEYS.user, JSON.stringify(nextUser)),
+      ]);
+      setUser(nextUser);
+      setStatus('signedIn');
+    },
+    [],
+  );
+
+  const signIn = useCallback(
+    async (payload: LoginRequest) =>
+      startSession(await authService.login(payload)),
+    [startSession],
+  );
+
+  const activate = useCallback(
+    async (payload: ActivateRequest) =>
+      startSession(await authService.activate(payload)),
+    [startSession],
+  );
 
   const signOut = useCallback(async () => {
     await authService.logout();
@@ -79,8 +104,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [clearSession]);
 
   const value = useMemo(
-    () => ({ status, user, signIn, signOut }),
-    [status, user, signIn, signOut],
+    () => ({ status, user, signIn, activate, signOut }),
+    [status, user, signIn, activate, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

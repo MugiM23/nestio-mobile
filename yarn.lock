@@ -1479,6 +1479,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@d11/react-native-fast-image@npm:^8.13.0":
+  version: 8.13.0
+  resolution: "@d11/react-native-fast-image@npm:8.13.0"
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+  checksum: 225942c3910022ca51cf9254760edad9e81cc140f1a39a94522bff2ab3daf3dec1e7c37c05e12529b6747ee159240cd4d3208e21a9f84188ff391c4863a54f9b
+  languageName: node
+  linkType: hard
+
 "@emnapi/runtime@npm:^1.11.3":
   version: 1.11.3
   resolution: "@emnapi/runtime@npm:1.11.3"
@@ -2362,6 +2372,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@react-native-clipboard/clipboard@npm:^1.17.2":
+  version: 1.17.2
+  resolution: "@react-native-clipboard/clipboard@npm:1.17.2"
+  peerDependencies:
+    react: ">= 16.9.0"
+    react-native: ">= 0.61.5"
+    react-native-macos: ">= 0.61.0"
+    react-native-windows: ">= 0.61.0"
+  peerDependenciesMeta:
+    react-native-macos:
+      optional: true
+    react-native-windows:
+      optional: true
+  checksum: 145e94fc3b349116b3f2613838c24ca4c3796753d3b5fa8c56466faf25026c4ea8b26007d31be18f4d9f7989ef5ed03ac7a05b6d5c8385468255879489374845
+  languageName: node
+  linkType: hard
+
 "@react-native-community/cli-clean@npm:20.2.0":
   version: 20.2.0
   resolution: "@react-native-community/cli-clean@npm:20.2.0"
@@ -2789,6 +2816,23 @@ __metadata:
     "@types/react":
       optional: true
   checksum: 31bcfc91ee9412750dc56eaffe74762daf21520a6a2e8f52dcbb3e053d38e2742db4ef035c29c48939a4e6fd160c06c135ca94df4b3bfd8d280efb50f8281d61
+  languageName: node
+  linkType: hard
+
+"@react-navigation/bottom-tabs@npm:^7":
+  version: 7.22.0
+  resolution: "@react-navigation/bottom-tabs@npm:7.22.0"
+  dependencies:
+    "@react-navigation/elements": ^2.9.46
+    color: ^4.2.3
+    sf-symbols-typescript: ^2.1.0
+  peerDependencies:
+    "@react-navigation/native": ^7.5.2
+    react: ">= 18.2.0"
+    react-native: "*"
+    react-native-safe-area-context: ">= 4.0.0"
+    react-native-screens: ">= 4.0.0"
+  checksum: bd66c53cb4bf94af4a0a84adfebbe0d53f4f5cf479a32791ff23194bebd9a84b431c3777a5c962ea3e4c3ed70aef368a4e7d370067432cab656568fa5e7c0d79
   languageName: node
   linkType: hard
 
@@ -7852,7 +7896,9 @@ __metadata:
     "@babel/core": ^7.25.2
     "@babel/preset-env": ^7.25.3
     "@babel/runtime": ^7.25.0
+    "@d11/react-native-fast-image": ^8.13.0
     "@react-native-async-storage/async-storage": ^3.1.1
+    "@react-native-clipboard/clipboard": ^1.17.2
     "@react-native-community/cli": 20.2.0
     "@react-native-community/cli-platform-android": 20.2.0
     "@react-native-community/cli-platform-ios": 20.2.0
@@ -7861,6 +7907,7 @@ __metadata:
     "@react-native/jest-preset": 0.88.1
     "@react-native/metro-config": 0.88.1
     "@react-native/typescript-config": 0.88.1
+    "@react-navigation/bottom-tabs": ^7
     "@react-navigation/native": ^7.5.2
     "@react-navigation/native-stack": ^7.21.1
     "@rn-primitives/label": ^1.5.2

@@ -5,7 +5,8 @@
  * defined ONCE in `src/theme/tokens.ts` and injected at runtime by the
  * ThemeProvider. To re-brand the app, edit tokens.ts — not this file.
  */
-const colorVar = name => `hsl(var(--${name}))`;
+// `<alpha-value>` enables opacity modifiers such as `border-primary/15`.
+const colorVar = name => `hsl(var(--${name}) / <alpha-value>)`;
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
@@ -48,8 +49,34 @@ module.exports = {
           DEFAULT: colorVar('card'),
           foreground: colorVar('card-foreground'),
         },
+        subtle: colorVar('subtle'),
+        chip: {
+          DEFAULT: colorVar('chip'),
+          foreground: colorVar('chip-foreground'),
+        },
+        cta: {
+          DEFAULT: colorVar('cta'),
+          foreground: colorVar('cta-foreground'),
+        },
+        'destructive-soft': {
+          DEFAULT: colorVar('destructive-soft'),
+          foreground: colorVar('destructive-soft-foreground'),
+        },
+        success: colorVar('success'),
+        warning: colorVar('warning'),
+      },
+      // Type scale from the Nestio design system.
+      fontSize: {
+        display: ['28px', { lineHeight: '34px', letterSpacing: '-0.5px' }],
+        headline: ['24px', { lineHeight: '30px', letterSpacing: '-0.4px' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px' }],
+        'title-lg': ['17px', { lineHeight: '24px', letterSpacing: '-0.15px' }],
+        title: ['15px', { lineHeight: '20px' }],
+        body: ['14px', { lineHeight: '20px' }],
+        caption: ['12px', { lineHeight: '16px', letterSpacing: '0.1px' }],
       },
       borderRadius: {
+        xl: 'calc(var(--radius) + 4px)',
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',
