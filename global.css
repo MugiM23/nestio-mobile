@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Colour tokens are NOT defined here.
+ * They live in src/theme/tokens.ts and are injected at runtime by
+ * <ThemeProvider /> (via NativeWind `vars()`), so there is a single source
+ * of truth shared by Tailwind classes and React Navigation.
+ */
