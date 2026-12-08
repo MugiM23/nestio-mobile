@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Logo } from '@/components/brand/Logo';
+import { FEATURES } from '@/config/env';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Panel } from '@/components/common/primitives';
 import { Icon } from '@/components/ui/icon';
@@ -60,7 +61,9 @@ export function AuthLayout({
               Nestio
             </Text>
             <Text className="text-subtle text-body max-w-xs text-center">
-              Shared household expenses, AI insights, and monthly settlements.
+              {FEATURES.AI_INSIGHTS
+                ? 'Shared household expenses, AI insights, and monthly settlements.'
+                : 'Shared household expenses and monthly settlements.'}
             </Text>
           </View>
 

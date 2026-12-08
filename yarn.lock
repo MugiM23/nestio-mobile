@@ -7932,6 +7932,7 @@ __metadata:
     react-native-bootsplash: ^7.4.0
     react-native-css-interop: ^0.2.7
     react-native-gesture-handler: ^3.5.1
+    react-native-image-picker: ^8.3.0
     react-native-reanimated: 4.8.0
     react-native-safe-area-context: ^5.11.1
     react-native-screens: ^4.30.1
@@ -8754,6 +8755,16 @@ __metadata:
     react: "*"
     react-native: "*"
   checksum: 4d6051616b5cd36d94c842c74ee633a6109406dafce310d8cd168da5cc327b3fe68ade99d382439714741ecf60aa02f6b4b912a459228223ca2c39911bf33de3
+  languageName: node
+  linkType: hard
+
+"react-native-image-picker@npm:^8.3.0":
+  version: 8.3.1
+  resolution: "react-native-image-picker@npm:8.3.1"
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+  checksum: 149b01f9b38dc4f32c041649ac63c03498ea9178c54f369a958478da53430b98e10f509463e98ecee9ed82673fdfb729b0831ff8209c5ad6e8d7ef9d27a41ca1
   languageName: node
   linkType: hard
 

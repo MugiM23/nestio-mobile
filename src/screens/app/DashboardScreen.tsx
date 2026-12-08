@@ -5,7 +5,6 @@ import {
   ClipboardCheck,
   Clock3,
   Handshake,
-  House,
   KeyRound,
   Plus,
   Sparkles,
@@ -34,8 +33,12 @@ import { ScreenHeader, ScreenLayout } from '@/components/common/ScreenLayout';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
+import { FEATURES } from '@/config/env';
+import { HouseholdSwitcher } from '@/components/household/HouseholdSwitcher';
+import { HouseholdAvatar } from '@/components/household/HouseholdAvatar';
 import {
   memberName,
+  ROLE_LABEL,
   useAdminCounts,
   useDb,
   useExpenseMonths,
@@ -57,7 +60,8 @@ const greeting = () => {
 
 export function DashboardScreen({ navigation }: TabScreenProps<'Home'>) {
   const db = useDb();
-  const { me, isAdmin, id: myId } = useMe();
+  const { me, role, isAdmin, isOwner, id: myId } = useMe();
+  const [switcherOpen, setSwitcherOpen] = useState(false);
   const { colors } = useTheme();
   const months = useExpenseMonths();
   const currentMonth = monthOf(todayISO());
@@ -103,6 +107,7 @@ export function DashboardScreen({ navigation }: TabScreenProps<'Home'>) {
     title: string;
     subtitle: string;
     onPress: () => void;
+    ownerOnly?: boolean;
   }[] = [
     {
       icon: UserPlus,
@@ -122,6 +127,7 @@ export function DashboardScreen({ navigation }: TabScreenProps<'Home'>) {
       icon: Clock3,
       title: 'Rent due',
       subtitle: 'House rent upcoming',
+      ownerOnly: true,
       onPress: () =>
         navigation.navigate('AdminSection', { section: 'recurring' }),
     },
@@ -129,6 +135,7 @@ export function DashboardScreen({ navigation }: TabScreenProps<'Home'>) {
       icon: ClipboardCheck,
       title: `${monthShort(month)} settlement`,
       subtitle: finalised ? 'Finalised' : 'Ready to review',
+      ownerOnly: true,
       onPress: () => navigation.navigate('Settle'),
     },
   ];
@@ -143,16 +150,23 @@ export function DashboardScreen({ navigation }: TabScreenProps<'Home'>) {
                 <Text className="text-muted-foreground text-caption">
                   {greeting()}, {me?.name}
                 </Text>
-                {isAdmin ? <Pill>ADMIN</Pill> : null}
+                {isAdmin ? <Pill>{ROLE_LABEL[role].toUpperCase()}</Pill> : null}
               </View>
               <Pressable
-                className="flex-row items-center gap-1"
-                accessibilityLabel="Switch household"
+                onPress={() => setSwitcherOpen(true)}
+                className="flex-row items-center gap-1.5 active:opacity-70"
+                accessibilityRole="button"
+                accessibilityLabel={`${db.householdName}. Switch household`}
               >
-                <View className="bg-chip h-5 w-5 items-center justify-center rounded-full">
-                  <Icon as={House} size={12} className="text-chip-foreground" />
-                </View>
-                <Text className="text-title-lg font-semibold">
+                <HouseholdAvatar
+                  uri={db.household?.photoUri}
+                  name={db.householdName}
+                  size={24}
+                />
+                <Text
+                  className="text-title-lg shrink font-semibold"
+                  numberOfLines={1}
+                >
                   {db.householdName}
                 </Text>
                 <Icon as={ChevronDown} size={18} className="text-subtle" />
@@ -193,21 +207,26 @@ export function DashboardScreen({ navigation }: TabScreenProps<'Home'>) {
             onAction={() => navigation.navigate('Admin')}
           />
           <View className="flex-row flex-wrap gap-2">
-            {pending.map(p => (
-              <Pressable
-                key={p.subtitle}
-                onPress={p.onPress}
-                className="bg-accent border-border w-[48.5%] flex-row items-center justify-between rounded-lg border p-3 active:opacity-80"
-              >
-                <View className="flex-1">
-                  <Text className="text-title font-semibold">{p.title}</Text>
-                  <Text className="text-subtle text-caption" numberOfLines={1}>
-                    {p.subtitle}
-                  </Text>
-                </View>
-                <Icon as={p.icon} size={18} className="text-primary" />
-              </Pressable>
-            ))}
+            {pending
+              .filter(p => isOwner || !p.ownerOnly)
+              .map(p => (
+                <Pressable
+                  key={p.subtitle}
+                  onPress={p.onPress}
+                  className="bg-accent border-border w-[48.5%] flex-row items-center justify-between rounded-lg border p-3 active:opacity-80"
+                >
+                  <View className="flex-1">
+                    <Text className="text-title font-semibold">{p.title}</Text>
+                    <Text
+                      className="text-subtle text-caption"
+                      numberOfLines={1}
+                    >
+                      {p.subtitle}
+                    </Text>
+                  </View>
+                  <Icon as={p.icon} size={18} className="text-primary" />
+                </Pressable>
+              ))}
           </View>
         </View>
       ) : null}
@@ -313,7 +332,7 @@ export function DashboardScreen({ navigation }: TabScreenProps<'Home'>) {
               {formatPercent(budgetRatio)})
             </Text>
           </View>
-          {isAdmin ? (
+          {isOwner ? (
             <Button
               size="xs"
               variant="outline-primary"
@@ -438,7 +457,9 @@ export function DashboardScreen({ navigation }: TabScreenProps<'Home'>) {
                         numberOfLines={1}
                       >
                         {name}
-                        {member?.role === 'admin' ? ' (Admin)' : ''}
+                        {member && member.role !== 'member'
+                          ? ` (${ROLE_LABEL[member.role]})`
+                          : ''}
                       </Text>
                       <Text className="text-muted-foreground text-caption">
                         {formatINR(m.paidPaise)} •{' '}
@@ -483,7 +504,7 @@ export function DashboardScreen({ navigation }: TabScreenProps<'Home'>) {
       </View>
 
       {/* AI insights */}
-      {insights.length ? (
+      {FEATURES.AI_INSIGHTS && insights.length ? (
         <View className="gap-3">
           <SectionHeader
             title="AI spending insights"
@@ -494,6 +515,10 @@ export function DashboardScreen({ navigation }: TabScreenProps<'Home'>) {
           <InsightCard insight={insights[0]} />
         </View>
       ) : null}
+      <HouseholdSwitcher
+        visible={switcherOpen}
+        onClose={() => setSwitcherOpen(false)}
+      />
     </ScreenLayout>
   );
 }

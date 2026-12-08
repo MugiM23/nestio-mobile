@@ -38,7 +38,7 @@ export function MobileLoginScreen({
         case 'pending':
           return navigation.navigate('RequestPending', { mobile, name });
         case 'unknown':
-          return navigation.navigate('Register', { mobile });
+          return navigation.navigate('Activate', { mobile, isNew: true });
         case 'inactive':
           return setError(
             'This number is no longer active in a household. Contact your administrator.',
@@ -58,13 +58,15 @@ export function MobileLoginScreen({
       below={
         <View className="gap-3">
           <InfoNote>
-            No SMS or WhatsApp OTP required. New members receive a 6-digit
-            activation passcode directly from their household administrator.
+            No SMS or WhatsApp OTP required. Members receive a 6-digit
+            activation passcode from their administrator. A new number can
+            create its own household and own it.
           </InfoNote>
           {ENV.USE_MOCK_AUTH ? (
             <Text className="text-muted-foreground text-caption text-center">
               Dev: admin 98765 43210 · member 98400 11111 · PIN 1234{'\n'}
-              New member 98123 45621 · passcode 842916
+              New member 98123 45621 · passcode 842916{'\n'}
+              Any other number → sign up · invite code HOME-4821
             </Text>
           ) : null}
         </View>

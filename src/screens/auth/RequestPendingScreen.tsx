@@ -16,7 +16,7 @@ export function RequestPendingScreen({
   return (
     <AuthLayout
       title="Request sent"
-      description="Your administrator needs to approve you before you can sign in."
+      description="The household's administrator needs to approve you before you can sign in."
       onBack={() => navigation.popToTop()}
     >
       <View className="items-center gap-3 py-2">

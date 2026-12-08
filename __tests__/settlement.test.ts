@@ -6,7 +6,10 @@ import {
   splitEvenly,
 } from '../src/domain/settlement';
 
-const { members, expenses } = createSeed(0);
+// The design figures are for the "Our Home" household.
+const seed = createSeed(0);
+const members = seed.members.filter(m => m.householdId === 'home');
+const expenses = seed.expenses.filter(e => e.householdId === 'home');
 const byId = (s: ReturnType<typeof computeSettlement>, id: string) =>
   s.members.find(m => m.memberId === id)!;
 

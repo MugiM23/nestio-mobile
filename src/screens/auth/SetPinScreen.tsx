@@ -14,7 +14,7 @@ const WEAK = new Set(['0000', '1111', '1234', '4321', '2222', '9999']);
 
 /** Step 2 of first sign-in: choose and confirm a personal PIN. */
 export function SetPinScreen({ navigation, route }: AuthScreenProps<'SetPin'>) {
-  const { mobile, passcode } = route.params;
+  const { mobile, passcode, name } = route.params;
   const { activate } = useAuth();
   const { colors } = useTheme();
   const [step, setStep] = useState<'choose' | 'confirm'>('choose');
@@ -38,7 +38,7 @@ export function SetPinScreen({ navigation, route }: AuthScreenProps<'SetPin'>) {
     setBusy(true);
     try {
       // AuthProvider flips to signed-in → RootNavigator shows the app.
-      await activate({ mobile, passcode, pin });
+      await activate({ mobile, passcode, pin, name });
     } catch (e) {
       setError(toApiError(e).message);
       setBusy(false);

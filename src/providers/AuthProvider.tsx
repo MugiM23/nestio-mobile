@@ -53,8 +53,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           AsyncStorage.getItem(STORAGE_KEYS.user),
         ]);
         const saved = rawUser ? (JSON.parse(rawUser) as Partial<User>) : null;
-        // Sessions saved before mobile auth (no role/mobile) are discarded.
-        if (token && saved?.id && saved.mobile && saved.role) {
+        // Sessions saved before mobile auth (no mobile) are discarded.
+        if (token && saved?.id && saved.mobile) {
           setUser(saved as User);
           setStatus('signedIn');
         } else {

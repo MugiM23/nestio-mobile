@@ -2,7 +2,9 @@ import {
   CalendarSync,
   ChevronRight,
   ClipboardCheck,
+  Copy,
   History,
+  House,
   KeyRound,
   PiggyBank,
   ShieldUser,
@@ -11,8 +13,9 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react-native';
-import React from 'react';
-import { View } from 'react-native';
+import Clipboard from '@react-native-clipboard/clipboard';
+import React, { useState } from 'react';
+import { Share, View } from 'react-native';
 import {
   Divider,
   IconCircle,
@@ -22,9 +25,11 @@ import {
   SectionHeader,
 } from '@/components/common/primitives';
 import { ScreenHeader, ScreenLayout } from '@/components/common/ScreenLayout';
+import { HouseholdAvatar } from '@/components/household/HouseholdAvatar';
+import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { useAdminCounts, useDb } from '@/data/hooks';
+import { ROLE_LABEL, useAdminCounts, useDb, useMe } from '@/data/hooks';
 import { formatINR } from '@/domain/money';
 import { cn } from '@/lib/utils';
 import type { AdminSectionKey, TabScreenProps } from '@/navigation/types';
@@ -63,16 +68,30 @@ function StatTile({
 
 export function AdminHomeScreen({ navigation }: TabScreenProps<'Admin'>) {
   const counts = useAdminCounts();
-  const { householdName, budgetPaise, audit } = useDb();
+  const { household, householdName, budgetPaise, audit } = useDb();
+  const { role, isOwner } = useMe();
+  const [copied, setCopied] = useState(false);
+  const inviteCode = household?.inviteCode ?? '';
+
+  const copyCode = () => {
+    Clipboard.setString(inviteCode);
+    setCopied(true);
+  };
+  const shareCode = () =>
+    Share.share({
+      message: `Join ${householdName} on Nestio: sign in with your mobile number and enter the invite code ${inviteCode}.`,
+    });
 
   const open = (section: AdminSectionKey) =>
     navigation.navigate('AdminSection', { section });
+  // Delegate admins only manage members and passcodes.
   const tools: {
     icon: LucideIcon;
     title: string;
     subtitle: string;
     badge?: number;
     onPress: () => void;
+    ownerOnly?: boolean;
   }[] = [
     {
       icon: UserPlus,
@@ -96,46 +115,102 @@ export function AdminHomeScreen({ navigation }: TabScreenProps<'Admin'>) {
     {
       icon: SlidersHorizontal,
       title: 'Expense Sharing Rules',
+      ownerOnly: true,
       subtitle: 'Mandatory rent/maid vs residency dates',
       onPress: () => open('sharing-rules'),
     },
     {
       icon: CalendarSync,
       title: 'Recurring Expense Management',
+      ownerOnly: true,
       subtitle: 'Rent, maid salary, electricity, Wi-Fi',
       onPress: () => open('recurring'),
     },
     {
       icon: PiggyBank,
       title: 'Household Budget',
+      ownerOnly: true,
       subtitle: `${formatINR(budgetPaise)} monthly target`,
       onPress: () => open('budget'),
     },
     {
       icon: ClipboardCheck,
       title: 'Monthly Settlement Management',
+      ownerOnly: true,
       subtitle: 'Finalise or reopen monthly cycles',
       onPress: () => open('settlement-admin'),
     },
     {
       icon: History,
       title: 'Audit History',
+      ownerOnly: true,
       subtitle: `${audit.length} logged administrative actions`,
       onPress: () => open('audit'),
     },
-  ];
+    {
+      icon: House,
+      title: 'Household Settings',
+      subtitle: 'Name and photo',
+      ownerOnly: true,
+      onPress: () =>
+        navigation.navigate('HouseholdForm', { householdId: household?.id }),
+    },
+  ].filter(t => isOwner || !t.ownerOnly);
 
   return (
     <ScreenLayout
       header={
         <ScreenHeader
           title="Administration"
-          subtitle={`${householdName} • Role: Administrator`}
-          leading={<IconCircle icon={ShieldUser} size={36} />}
-          trailing={<Pill>ADMIN</Pill>}
+          subtitle={`${householdName} • Role: ${
+            isOwner ? 'Owner' : 'Delegate admin'
+          }`}
+          leading={
+            household?.photoUri ? (
+              <HouseholdAvatar
+                uri={household.photoUri}
+                name={householdName}
+                size={36}
+              />
+            ) : (
+              <IconCircle icon={ShieldUser} size={36} />
+            )
+          }
+          trailing={<Pill>{ROLE_LABEL[role].toUpperCase()}</Pill>}
         />
       }
     >
+      <Panel tone="primary" className="gap-3">
+        <View className="flex-row items-center justify-between gap-2">
+          <View className="flex-1">
+            <Text className="text-muted-foreground text-caption">
+              Household invite code
+            </Text>
+            <Text
+              className="text-primary text-headline-sm mt-0.5 font-mono font-bold tracking-widest"
+              selectable
+            >
+              {inviteCode}
+            </Text>
+          </View>
+          <Button
+            size="xs"
+            onPress={copyCode}
+            accessibilityLabel="Copy invite code"
+          >
+            <Icon as={Copy} size={14} />
+            <Text>{copied ? 'Copied' : 'Copy'}</Text>
+          </Button>
+        </View>
+        <Text className="text-subtle text-caption">
+          New members enter this code when they ask to join. You approve each
+          request before they get access.
+        </Text>
+        <Button size="sm" variant="outline-primary" onPress={shareCode}>
+          <Text>Share invite</Text>
+        </Button>
+      </Panel>
+
       <View className="gap-3">
         <SectionHeader title="Household status" />
         <View className="flex-row flex-wrap justify-between gap-y-2">

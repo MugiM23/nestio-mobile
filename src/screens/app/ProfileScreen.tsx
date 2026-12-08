@@ -11,7 +11,7 @@ import { ScreenHeader, ScreenLayout } from '@/components/common/ScreenLayout';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { useDb, useMe } from '@/data/hooks';
+import { ROLE_LABEL, useDb, useMe } from '@/data/hooks';
 import { formatMobile } from '@/lib/phone';
 import type { AppScreenProps } from '@/navigation/types';
 import { useAuth } from '@/providers/AuthProvider';
@@ -19,7 +19,7 @@ import { useTheme } from '@/theme';
 
 export function ProfileScreen(_props: AppScreenProps<'Profile'>) {
   const { signOut } = useAuth();
-  const { me, isAdmin } = useMe();
+  const { me, role } = useMe();
   const { householdName } = useDb();
   const { preference, setPreference } = useTheme();
 
@@ -34,9 +34,7 @@ export function ProfileScreen(_props: AppScreenProps<'Profile'>) {
         <Text className="text-subtle font-mono">
           +91 {formatMobile(me?.mobile ?? '')}
         </Text>
-        <Pill>
-          {isAdmin ? `ADMIN • ${householdName}` : `MEMBER • ${householdName}`}
-        </Pill>
+        <Pill>{`${ROLE_LABEL[role].toUpperCase()} • ${householdName}`}</Pill>
       </Panel>
 
       <View className="gap-3">

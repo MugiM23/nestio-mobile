@@ -17,7 +17,7 @@ import type { TabScreenProps } from '@/navigation/types';
 
 export function ExpensesScreen(_props: TabScreenProps<'Expenses'>) {
   const db = useDb();
-  const { isAdmin, id: myId } = useMe();
+  const { isOwner, id: myId } = useMe();
   const months = useExpenseMonths();
   const current = monthOf(todayISO());
   const [month, setMonth] = useState(months[0] ?? current);
@@ -45,7 +45,7 @@ export function ExpensesScreen(_props: TabScreenProps<'Expenses'>) {
   const total = list.reduce((s, e) => s + e.amountPaise, 0);
 
   const onPress = (e: Expense) => {
-    const canDelete = !finalised && (isAdmin || e.paidBy === myId);
+    const canDelete = !finalised && (isOwner || e.paidBy === myId);
     Alert.alert(
       e.title,
       `${formatINR(e.amountPaise)} • ${CATEGORY_LABEL[e.category]} (${kindOf(

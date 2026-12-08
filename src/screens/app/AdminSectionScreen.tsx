@@ -15,7 +15,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { actions } from '@/data/db';
-import { memberName, useDb, useExpenseMonths, useMe } from '@/data/hooks';
+import {
+  memberName,
+  ROLE_LABEL,
+  useDb,
+  useExpenseMonths,
+  useMe,
+} from '@/data/hooks';
 import { longDate, monthLabel, monthOf, todayISO } from '@/domain/dates';
 import { formatINR, parseRupees, rupeesToPaise } from '@/domain/money';
 import { CATEGORY_LABEL, MANDATORY_CATEGORIES } from '@/domain/settlement';
@@ -50,13 +56,34 @@ const STATUS: Record<MemberStatus, [string, PillTone]> = {
 
 function Members() {
   const { members } = useDb();
-  const { id: actorId } = useMe();
+  const { id: actorId, isOwner } = useMe();
+
+  // The owner manages everyone else; delegate admins only plain members.
+  const canManage = (m: Member) =>
+    m.id !== actorId &&
+    m.role !== 'owner' &&
+    m.status !== 'awaiting_activation' &&
+    (isOwner || m.role === 'member');
 
   const manage = (m: Member) => {
-    if (m.role === 'admin' || m.status === 'awaiting_activation') {
+    if (!canManage(m)) {
       return;
     }
-    const opts =
+    const roleOpts =
+      isOwner && m.status === 'active'
+        ? [
+            m.role === 'admin'
+              ? {
+                  text: 'Remove as admin',
+                  onPress: () => actions.setMemberRole(m.id, 'member', actorId),
+                }
+              : {
+                  text: 'Make admin',
+                  onPress: () => actions.setMemberRole(m.id, 'admin', actorId),
+                },
+          ]
+        : [];
+    const statusOpts =
       m.status === 'active'
         ? [
             {
@@ -75,10 +102,23 @@ function Members() {
               onPress: () => actions.setMemberStatus(m.id, 'active', actorId),
             },
           ];
-    Alert.alert(m.name, `+91 ${formatMobile(m.mobile)}`, [
-      ...opts,
-      { text: 'Cancel', style: 'cancel' },
-    ]);
+    const cancel = { text: 'Cancel', style: 'cancel' as const };
+    const mobile = `+91 ${formatMobile(m.mobile)}`;
+    const showStatus = () =>
+      Alert.alert(m.name, mobile, [...statusOpts, cancel]);
+    if (!roleOpts.length) {
+      return showStatus();
+    }
+    // Android alerts hold at most three buttons, so status is a second step.
+    Alert.alert(
+      m.name,
+      `${mobile}\n${
+        m.role === 'admin'
+          ? 'Admin: can approve members and give out passcodes.'
+          : 'Admins can approve members and give out passcodes.'
+      }`,
+      [...roleOpts, { text: 'Change status…', onPress: showStatus }, cancel],
+    );
   };
 
   return (
@@ -87,9 +127,11 @@ function Members() {
         <View key={m.id}>
           {i > 0 ? <Divider /> : null}
           <Row
-            onPress={() => manage(m)}
+            onPress={canManage(m) ? () => manage(m) : undefined}
             leading={<Avatar name={m.name} uri={m.avatarUrl} />}
-            title={`${m.name}${m.role === 'admin' ? ' (Admin)' : ''}`}
+            title={`${m.name}${
+              m.role === 'member' ? '' : ` (${ROLE_LABEL[m.role]})`
+            }`}
             subtitle={
               m.leftOn
                 ? `${longDate(m.joinedOn)} – ${longDate(m.leftOn)}`

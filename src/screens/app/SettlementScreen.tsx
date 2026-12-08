@@ -10,6 +10,7 @@ import { Text } from '@/components/ui/text';
 import { actions, isTransferRecorded } from '@/data/db';
 import {
   memberName,
+  ROLE_LABEL,
   useDb,
   useExpenseMonths,
   useMe,
@@ -24,19 +25,19 @@ import {
 } from '@/domain/dates';
 import { formatINR } from '@/domain/money';
 import { CATEGORY_LABEL, type MemberSettlement } from '@/domain/settlement';
-import type { ExpenseCategory } from '@/domain/types';
+import type { ExpenseCategory, Role } from '@/domain/types';
 import { cn } from '@/lib/utils';
 import type { TabScreenProps } from '@/navigation/types';
 
 function ObligationCard({
   s,
   name,
-  isAdmin,
+  role,
   departed,
 }: {
   s: MemberSettlement;
   name: string;
-  isAdmin: boolean;
+  role?: Role;
   departed: boolean;
 }) {
   const b = s.balancePaise;
@@ -47,7 +48,11 @@ function ObligationCard({
           <View className="flex-row flex-wrap items-center gap-2">
             <Text className="text-title font-semibold">
               {name}
-              {departed ? ' (Departed)' : isAdmin ? ' (Admin)' : ''}
+              {departed
+                ? ' (Departed)'
+                : role && role !== 'member'
+                ? ` (${ROLE_LABEL[role]})`
+                : ''}
             </Text>
             {departed ? (
               <Pill tone="warning">{`Left ${shortDate(s.activeTo)}`}</Pill>
@@ -108,7 +113,8 @@ function ObligationCard({
 
 export function SettlementScreen(_props: TabScreenProps<'Settle'>) {
   const db = useDb();
-  const { isAdmin, id: actorId } = useMe();
+  // Finalising and recording others' transfers is the owner's job.
+  const { isOwner, id: actorId } = useMe();
   const months = useExpenseMonths(); // newest first
   // Settle in order: open the oldest month that isn't finalised yet.
   const firstOpen = [...months]
@@ -244,9 +250,7 @@ export function SettlementScreen(_props: TabScreenProps<'Settle'>) {
             key={m.memberId}
             s={m}
             name={memberName(db.members, m.memberId)}
-            isAdmin={
-              db.members.find(x => x.id === m.memberId)?.role === 'admin'
-            }
+            role={db.members.find(x => x.id === m.memberId)?.role}
             departed={s.departedIds.includes(m.memberId)}
           />
         ))}
@@ -264,7 +268,7 @@ export function SettlementScreen(_props: TabScreenProps<'Settle'>) {
           {s.transfers.map(t => {
             const done = isTransferRecorded(db, month, t);
             const canRecord =
-              !finalised && (isAdmin || t.from === actorId || t.to === actorId);
+              !finalised && (isOwner || t.from === actorId || t.to === actorId);
             return (
               <View
                 key={`${t.from}-${t.to}`}
@@ -312,7 +316,7 @@ export function SettlementScreen(_props: TabScreenProps<'Settle'>) {
             Settlement transfers are recorded separately and never counted as
             new household expenses.
           </Text>
-          {isAdmin ? (
+          {isOwner ? (
             finalised ? (
               <Button
                 variant="outline-primary"

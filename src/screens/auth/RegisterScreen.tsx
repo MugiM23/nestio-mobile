@@ -10,7 +10,7 @@ import { authService } from '@/services/auth';
 import { useTheme } from '@/theme';
 import { AuthLayout, FormError, InfoNote } from './AuthLayout';
 
-/** Unknown number → ask the household administrator to add you. */
+/** Ask to join a household, identified by the invite code its admin shared. */
 export function RegisterScreen({
   navigation,
   route,
@@ -18,6 +18,7 @@ export function RegisterScreen({
   const { mobile } = route.params;
   const { colors } = useTheme();
   const [name, setName] = useState('');
+  const [inviteCode, setInviteCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -26,10 +27,13 @@ export function RegisterScreen({
     if (trimmed.length < 2) {
       return setError('Please enter your full name.');
     }
+    if (inviteCode.trim().length < 4) {
+      return setError('Enter the invite code your administrator shared.');
+    }
     setBusy(true);
     setError(null);
     try {
-      await authService.requestRegistration(trimmed, mobile);
+      await authService.requestRegistration(trimmed, mobile, inviteCode);
       navigation.replace('RequestPending', { mobile, name: trimmed });
     } catch (e) {
       setError(toApiError(e).message);
@@ -42,12 +46,12 @@ export function RegisterScreen({
       title="Request to join a household"
       description={`+91 ${formatMobile(
         mobile,
-      )} isn't registered yet. Send a request and your administrator will approve it.`}
+      )} isn't registered yet. Enter the household's invite code and its administrator will approve you.`}
       onBack={() => navigation.goBack()}
       below={
         <InfoNote>
-          Once approved, your administrator will share a 6-digit activation
-          passcode with you.
+          Ask your household administrator for the invite code. Once approved,
+          they'll share a 6-digit activation passcode with you.
         </InfoNote>
       }
     >
@@ -69,10 +73,32 @@ export function RegisterScreen({
           autoCapitalize="words"
           autoComplete="name"
           textContentType="name"
+          returnKeyType="next"
+          editable={!busy}
+          autoFocus
+        />
+      </View>
+      <View className="gap-1">
+        <Text
+          nativeID="invite-label"
+          className="text-subtle text-caption font-semibold"
+        >
+          Household invite code
+        </Text>
+        <Input
+          aria-labelledby="invite-label"
+          value={inviteCode}
+          onChangeText={t => {
+            setInviteCode(t.toUpperCase());
+            setError(null);
+          }}
+          placeholder="HOME-4821"
+          autoCapitalize="characters"
+          autoCorrect={false}
           returnKeyType="send"
           onSubmitEditing={onSubmit}
           editable={!busy}
-          autoFocus
+          className="font-mono tracking-widest"
         />
       </View>
       <FormError message={error} />

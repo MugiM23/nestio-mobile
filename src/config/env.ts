@@ -23,3 +23,9 @@ export const ENV = {
    */
   USE_MOCK_AUTH: __DEV__,
 } as const;
+
+/** Feature switches. Flip to `true` to bring a hidden feature back. */
+export const FEATURES = {
+  /** Insights tab, the dashboard insight card and the tagline mention. */
+  AI_INSIGHTS: false,
+} as const;

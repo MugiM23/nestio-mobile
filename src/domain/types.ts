@@ -7,7 +7,36 @@
 export type ISODate = string;
 export type MonthKey = string;
 
-export type Role = 'admin' | 'member';
+/**
+ * Role inside one household. The owner created it and has full control;
+ * admins are delegates the owner appointed, limited to adding/removing
+ * members and handing out activation passcodes.
+ */
+export type Role = 'owner' | 'admin' | 'member';
+
+/** A person who can sign in. One account can belong to many households. */
+export type Account = {
+  id: string;
+  name: string;
+  /** 10-digit Indian mobile number, digits only. */
+  mobile: string;
+  /** Mock only. The real API stores a hash and never returns it. */
+  pin?: string;
+};
+
+/** A home (residential area / flat) whose expenses are shared. */
+export type Household = {
+  id: string;
+  name: string;
+  /** Local file URI or remote URL of the household photo. */
+  photoUri?: string;
+  /** Shared by admins so people can ask to join, e.g. "HOME-4821". */
+  inviteCode: string;
+  budgetPaise: number;
+  /** Account id of the owner. */
+  ownerAccountId: string;
+  createdOn: ISODate;
+};
 
 export type MemberStatus =
   /** Approved by the admin, but hasn't set a PIN with their passcode yet. */
@@ -17,8 +46,11 @@ export type MemberStatus =
   | 'departed'
   | 'blocked';
 
+/** An account's membership of one household. */
 export type Member = {
   id: string;
+  householdId: string;
+  accountId: string;
   name: string;
   /** 10-digit Indian mobile number, digits only. */
   mobile: string;
@@ -29,8 +61,6 @@ export type Member = {
   leftOn?: ISODate;
   /** Profile photo URL, rendered with FastImage. */
   avatarUrl?: string;
-  /** Mock only. The real API stores a hash and never returns it. */
-  pin?: string;
 };
 
 export type ExpenseCategory =
@@ -50,6 +80,7 @@ export type ExpenseKind = 'mandatory' | 'daily';
 
 export type Expense = {
   id: string;
+  householdId: string;
   title: string;
   amountPaise: number;
   category: ExpenseCategory;
@@ -59,6 +90,9 @@ export type Expense = {
 
 export type RegistrationRequest = {
   id: string;
+  householdId: string;
+  /** Set when a signed-in account asked to join another household. */
+  accountId?: string;
   name: string;
   mobile: string;
   requestedOn: ISODate;
@@ -66,6 +100,17 @@ export type RegistrationRequest = {
 
 export type ActivationPasscode = {
   memberId: string;
+  code: string;
+  /** Epoch milliseconds. */
+  expiresAt: number;
+};
+
+/**
+ * One-time code issued to an unregistered number that is creating a new
+ * household. Used once to set a PIN; the number then becomes its admin.
+ */
+export type SignupCode = {
+  mobile: string;
   code: string;
   /** Epoch milliseconds. */
   expiresAt: number;
@@ -85,6 +130,7 @@ export type SettlementRecord = {
 
 export type AuditEntry = {
   id: string;
+  householdId: string;
   at: number;
   actorId: string;
   action: string;

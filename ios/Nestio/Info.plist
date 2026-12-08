@@ -33,6 +33,10 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Nestio uses the camera to take a photo for your household.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Nestio uses your photo library to pick a photo for your household.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string></string>
 	<key>RCTNewArchEnabled</key>

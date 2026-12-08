@@ -9,8 +9,11 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 export type AuthStackParamList = {
   MobileLogin: undefined;
   PinLogin: { mobile: string; name?: string };
-  /** Enter the 6-digit passcode shared by the administrator. */
-  Activate: { mobile: string; name?: string };
+  /**
+   * Enter the 6-digit passcode shared by the administrator, or — with
+   * `isNew` — the one-time code shown on screen to create a household.
+   */
+  Activate: { mobile: string; name?: string; isNew?: boolean };
   SetPin: { mobile: string; passcode: string; name?: string };
   Register: { mobile: string };
   RequestPending: { mobile: string; name?: string };
@@ -43,6 +46,10 @@ export type AppStackParamList = {
   RegistrationPasscodes: undefined;
   AdminSection: { section: AdminSectionKey };
   Profile: undefined;
+  /** Create a household, or edit one (owner) when `householdId` is set. */
+  HouseholdForm: { householdId?: string } | undefined;
+  /** Ask to join another household with its invite code. */
+  JoinHousehold: undefined;
 };
 
 /* ── Root: switches between the two stacks ───────────────────────────────── */
